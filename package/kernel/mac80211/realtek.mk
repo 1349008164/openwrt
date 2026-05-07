@@ -7,7 +7,8 @@ PKG_DRIVERS += \
 	rtw88-8723ds rtw88-88xxa rtw88-8821a rtw88-8812a rtw88-8821au rtw88-8812au \
 	rtw88-8814a rtw88-8814ae rtw88-8814au \
 	rtw88-8723du rtw89 rtw89-pci rtw89-8851be rtw89-8852ae rtw89-8852b-common \
-	rtw89-8852be rtw89-8852ce rtw89-8922ae
+	rtw89-8852be rtw89-8852ce rtw89-8922ae \
+	rtw89-usb rtw89-8852cu
 
 config-$(call config_package,rtlwifi) += RTL_CARDS RTLWIFI
 config-$(call config_package,rtlwifi-pci) += RTLWIFI_PCI
@@ -70,6 +71,8 @@ config-$(call config_package,rtw89-8852b-common) += RTW89_8852B_COMMON
 config-$(call config_package,rtw89-8852be) += RTW89_8852B RTW89_8852BE
 config-$(call config_package,rtw89-8852ce) += RTW89_8852C RTW89_8852CE
 config-$(call config_package,rtw89-8922ae) += RTW89_8922A RTW89_8922AE
+config-$(call config_package,rtw89-usb) += RTW89_USB
+config-$(call config_package,rtw89-8852cu) += RTW89_8852CU
 config-$(CONFIG_PACKAGE_RTW89_DEBUG) += RTW89_DEBUG
 config-$(CONFIG_PACKAGE_RTW89_DEBUGFS) += RTW89_DEBUGFS
 config-$(CONFIG_PACKAGE_RTW89_DEBUGMSG) += RTW89_DEBUGMSG
@@ -587,4 +590,23 @@ define KernelPackage/rtw89-8922ae
 	$(PKG_BUILD_DIR)/drivers/net/wireless/realtek/rtw89/rtw89_8922a.ko \
 	$(PKG_BUILD_DIR)/drivers/net/wireless/realtek/rtw89/rtw89_8922ae.ko
   AUTOLOAD:=$(call AutoProbe,rtw89_8922ae)
+endef
+
+define KernelPackage/rtw89-usb
+  $(call KernelPackage/mac80211/Default)
+  TITLE:=Realtek RTW89 USB chips support
+  DEPENDS+= @USB_SUPPORT +kmod-usb-core +kmod-rtw89
+  FILES:=$(PKG_BUILD_DIR)/drivers/net/wireless/realtek/rtw89/rtw89_usb.ko
+  AUTOLOAD:=$(call AutoProbe,rtw89_usb)
+  HIDDEN:=1
+endef
+
+define KernelPackage/rtw89-8852cu
+  $(call KernelPackage/mac80211/Default)
+  TITLE:=Realtek RTL8852CU (USB) support
+  DEPENDS+= +kmod-rtw89-usb +rtl8852ce-firmware
+  FILES:= \
+	$(PKG_BUILD_DIR)/drivers/net/wireless/realtek/rtw89/rtw89_8852c.ko \
+	$(PKG_BUILD_DIR)/drivers/net/wireless/realtek/rtw89/rtw89_8852cu.ko
+  AUTOLOAD:=$(call AutoProbe,rtw89_8852cu)
 endef
